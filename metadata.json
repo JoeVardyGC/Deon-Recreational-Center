@@ -1,0 +1,6 @@
+{
+  "name": "Deon Recreational Centre",
+  "description": "Accra's Ultimate Outdoor Adventure Hub featuring Go-Karting, Ziplining, Quad Biking, Pool Kayaking, and premium leisure.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

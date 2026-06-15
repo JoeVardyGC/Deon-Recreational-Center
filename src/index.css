@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+@theme {
+  --font-sans: "Outfit", system-ui, sans-serif;
+  --font-heading: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --color-brand-orange: #FBB03B; /* Vibrant brand yellow logo accent */
+  --color-brand-blue: #012B5C; /* Elegant corporate navy blue */
+  --color-brand-cyan: #208A3E; /* Refreshing laurel leaves green */
+  --color-brand-charcoal: #000B18; /* Luxurious ultra-dark background navy */
+  --color-brand-surface: #00152B; /* Deep brand navy surface layer */
+  --color-brand-gray: #F8FAFC;
+  --color-brand-lightblue: #EFF6FF;
+  
+  --color-brand-red: #FBB03B;
+  --color-brand-yellow: #FBB03B;
+  --color-brand-green: #208A3E;
+  --color-brand-navy: #012B5C;
+}
+
+/* World-class ambient grids & micro glows */
+.ambient-grid {
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(251, 176, 59, 0.12) 0px, transparent 55%),
+    radial-gradient(at 100% 0%, rgba(1, 43, 92, 0.15) 0px, transparent 60%),
+    radial-gradient(at 50% 50%, rgba(251, 176, 59, 0.04) 0px, transparent 50%),
+    linear-gradient(rgba(255, 255, 255, 0.005) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.005) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 50px 50px, 50px 50px;
+  animation: gridBgMove 120s linear infinite;
+}
+
+@keyframes gridBgMove {
+  0% { background-position: 0% 0%, 0% 0%, 0% 0%, 0px 0px, 0px 0px; }
+  100% { background-position: 0% 0%, 0% 0%, 0% 0%, 50px 100px, 50px 100px; }
+}
+
+.glow-orange {
+  box-shadow: 0 0 35px -5px rgba(251, 176, 59, 0.45);
+}
+
+.glow-pulse-yellow {
+  animation: pulseNeonYellow 2.5s infinite alternate;
+}
+
+@keyframes pulseNeonYellow {
+  0% {
+    box-shadow: 0 0 15px rgba(251, 176, 59, 0.2);
+    border-color: rgba(251, 176, 59, 0.3);
+  }
+  100% {
+    box-shadow: 0 0 30px rgba(251, 176, 59, 0.5);
+    border-color: rgba(251, 176, 59, 0.8);
+  }
+}
+
+.glow-blue {
+  box-shadow: 0 0 25px -5px rgba(1, 43, 92, 0.35);
+}
+
+.glass-card {
+  background: rgba(0, 11, 24, 0.82);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.glass-card-hover {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-card-hover:hover {
+  transform: translateY(-6px) scale(1.015);
+  border-color: rgba(251, 176, 59, 0.45);
+  box-shadow: 0 30px 60px -15px rgba(0, 11, 24, 0.9), 0 0 40px -5px rgba(251, 176, 59, 0.25);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #FFFFFF 10%, #FFD066 50%, #FBB03B 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.premium-pill {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(8px);
+}
+
+/* Custom visual utilities */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #000B18;
+}
+::-webkit-scrollbar-thumb {
+  background: #FBB03B;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #012B5C;
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(251, 176, 59, 0.35);
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(1, 43, 92, 0.65);
+}
+
+/* Premium Shimmer skeleton effects */
+@keyframes shimmerAnimation {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.shimmer-skele {
+  background: linear-gradient(
+    90deg, 
+    rgba(255, 255, 255, 0.02) 25%, 
+    rgba(255, 255, 255, 0.07) 37%, 
+    rgba(255, 255, 255, 0.02) 50%
+  );
+  background-size: 200% 100%;
+  animation: shimmerAnimation 1.5s infinite linear;
+}
+
+.shimmer-skele-light {
+  background: linear-gradient(
+    90deg, 
+    rgba(255, 255, 255, 0.01) 25%, 
+    rgba(255, 255, 255, 0.04) 37%, 
+    rgba(255, 255, 255, 0.01) 50%
+  );
+  background-size: 200% 100%;
+  animation: shimmerAnimation 1.5s infinite linear;
+}
+
+

@@ -1,0 +1,379 @@
+import React, { useState, useMemo } from 'react';
+import { ACTIVITIES, PACKAGES } from '../data';
+import { Calculator, Plus, Minus, Send, Sparkles, MessageSquare, Check, RefreshCw } from 'lucide-react';
+
+interface SelectedItem {
+  activityId: string;
+  qtyAdults: number;
+  qtyKids: number;
+}
+
+export default function CostCalculator() {
+  const [selectedItems, setSelectedItems] = useState<SelectedItem[]>([]);
+  const [visitorName, setVisitorName] = useState('');
+  const [visitDate, setVisitDate] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+
+  // Toggle selection
+  const handleToggleActivity = (activityId: string) => {
+    const existing = selectedItems.find(item => item.activityId === activityId);
+    if (existing) {
+      setSelectedItems(selectedItems.filter(item => item.activityId !== activityId));
+    } else {
+      setSelectedItems([...selectedItems, { activityId, qtyAdults: 1, qtyKids: 0 }]);
+    }
+  };
+
+  // Adjust quantities
+  const updateQty = (activityId: string, type: 'Adults' | 'Kids', increment: boolean) => {
+    setSelectedItems(prev => prev.map(item => {
+      if (item.activityId === activityId) {
+        const field = type === 'Adults' ? 'qtyAdults' : 'qtyKids';
+        const current = item[field];
+        const updated = increment ? current + 1 : Math.max(0, current - 1);
+        
+        // Ensure at least 1 overall traveler if selected
+        const otherField = type === 'Adults' ? 'qtyKids' : 'qtyAdults';
+        if (updated === 0 && item[otherField] === 0) {
+          return item; // prevent 0 for both if selected
+        }
+        return { ...item, [field]: updated };
+      }
+      return item;
+    }));
+  };
+
+  // Reset calculator
+  const handleReset = () => {
+    setSelectedItems([]);
+    setVisitorName('');
+    setVisitDate('');
+    setPhoneNumber('');
+  };
+
+  // Calculations
+  const calculations = useMemo(() => {
+    let subtotal = 0;
+    let totalItems = 0;
+    const detailsList = selectedItems.map(item => {
+      const act = ACTIVITIES.find(a => a.id === item.activityId)!;
+      const adultCost = item.qtyAdults * act.priceGHS;
+      
+      // Calculate kids cost. (Offer special 15% discount for kids under 12 on non-racing activities for premium park warmth)
+      const kidsDiscount = act.category !== 'racing' ? 0.85 : 1.0;
+      const kidsCost = Math.round(item.qtyKids * act.priceGHS * kidsDiscount);
+      
+      const itemTotal = adultCost + kidsCost;
+      subtotal += itemTotal;
+      totalItems += item.qtyAdults + item.qtyKids;
+
+      return {
+        name: act.name,
+        qtyAdults: item.qtyAdults,
+        qtyKids: item.qtyKids,
+        adultCost,
+        kidsCost,
+        total: itemTotal,
+        unitPrice: act.priceGHS
+      };
+    });
+
+    // Check smart package upsell matches
+    const selectedIds = selectedItems.map(i => i.activityId);
+    let recommendation = null;
+
+    // Smart logic: if you picked go-kart & quad biking, prompt the Ultimate Thrill Seeker Package!
+    if (selectedIds.includes('gokart') && selectedIds.includes('quadbiking')) {
+      const pkg = PACKAGES.find(p => p.id === 'thrill')!;
+      recommendation = {
+        pkg,
+        reason: 'You selected Go-Karting & Quad Biking! Upgrade to the "Ultimate Thrill Seeker" package to get Zipline and Archery included for just 450 GHS.'
+      };
+    } else if (selectedIds.includes('pool') && selectedIds.includes('kayaking')) {
+      const pkg = PACKAGES.find(p => p.id === 'family')!;
+      recommendation = {
+        pkg,
+        reason: 'Planning water fun? The "Family Adventure Oasis" includes Unlimited Pool Passes, Kayaking, Horse Riding, master karts, and reserved seating!'
+      };
+    }
+
+    return {
+      detailsList,
+      subtotal,
+      totalItems,
+      recommendation
+    };
+  }, [selectedItems]);
+
+  // Form link to WhatsApp
+  const handleWhatsAppBooking = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (selectedItems.length === 0) {
+      alert('Please select at least one activity to calculate and book.');
+      return;
+    }
+
+    const messageHeader = `*DRC Adventure Quote Inquiry*%0A%0A`;
+    const customerInfo = `*Name:* ${visitorName || 'Guest'}%0A*Date of Visit:* ${visitDate || 'TBD'}%0A*Total Players:* ${calculations.totalItems}%0A%0A`;
+    
+    let activitiesText = `*Activities Selected:*%0A`;
+    calculations.detailsList.forEach(item => {
+      activitiesText += `- ${item.name} (Adults: ${item.qtyAdults}, Kids: ${item.qtyKids}) — *${item.total} GHS*%0A`;
+    });
+
+    const summaryText = `%0A*Estimated Grand Total:* ${calculations.subtotal} GHS%0A%0A_Sent via DRC Premium Estimator_`;
+
+    const fullText = messageHeader + customerInfo + activitiesText + summaryText;
+    const whatsappUrl = `https://wa.me/233505516716?text=${fullText}`;
+    
+    window.open(whatsappUrl, '_blank');
+  };
+
+  return (
+    <div className="glass-card shadow-brand-blue/5 border border-white/10 rounded-2xl p-6 lg:p-8 shadow-2xl relative overflow-hidden" id="cost-calculator-component">
+      <div className="absolute top-0 left-0 w-32 h-32 bg-gradient-to-br from-brand-orange/5 to-brand-blue/5 blur-xl rounded-full"></div>
+      <div className="flex justify-between items-center mb-6 pb-4 border-b border-white/[0.08] relative z-10">
+        <div className="flex items-center gap-3">
+          <div className="p-3 bg-brand-orange/15 text-brand-orange border border-brand-orange/20 rounded-xl">
+            <Calculator className="w-6 h-6" />
+          </div>
+          <div>
+            <h3 className="text-xl font-bold text-white font-sans">Adventure Price Builder</h3>
+            <p className="text-xs text-slate-400">Design your customized day and calculate prices instantly</p>
+          </div>
+        </div>
+
+        {selectedItems.length > 0 && (
+          <button 
+            onClick={handleReset} 
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-300 hover:bg-white/10 transition-all font-mono"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Clear All
+          </button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* Step 1: Select Activities (Left Side, taking 7 cols) */}
+        <div className="lg:col-span-7 space-y-4">
+          <span className="text-xs font-bold text-brand-orange uppercase tracking-widest block font-mono">Step 1: Choose Activities</span>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[480px] overflow-y-auto pr-2 custom-scroll">
+            {ACTIVITIES.map((act) => {
+              const isSelected = selectedItems.some(i => i.activityId === act.id);
+              const selectedConfig = selectedItems.find(i => i.activityId === act.id);
+
+              return (
+                <div 
+                  key={act.id} 
+                  className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
+                    isSelected 
+                      ? 'glass-card border-brand-orange ring-1 ring-brand-orange/40 shadow-xl scale-[1.01]' 
+                      : 'bg-white/[0.03] border-white/[0.05] hover:border-white/15 hover:bg-white/[0.05]'
+                  }`}
+                  onClick={() => !isSelected && handleToggleActivity(act.id)}
+                >
+                  <div className="flex gap-3 justify-between items-start">
+                    <div className="flex gap-2.5 items-center">
+                      <div className="relative w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-white/10">
+                        <img src={act.image} alt={act.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-white font-sans">{act.name}</h4>
+                        <p className="text-xs text-brand-orange font-mono font-bold">{act.priceGHS} GHS <span className="text-slate-400 font-normal">/ {act.duration}</span></p>
+                      </div>
+                    </div>
+                    
+                    <button 
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggleActivity(act.id);
+                      }}
+                      className={`p-1.5 rounded-full border transition-all flex items-center justify-center ${
+                        isSelected 
+                          ? 'bg-brand-orange text-white border-brand-orange glow-orange' 
+                          : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {isSelected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+
+                  {/* Qty selectors inside card when selected */}
+                  {isSelected && selectedConfig && (
+                    <div className="mt-3 pt-3 border-t border-white/[0.08] flex flex-col gap-2.5" onClick={(e) => e.stopPropagation()}>
+                      {/* Adults count */}
+                      <div className="flex justify-between items-center">
+                        <span className="text-xs text-slate-350 font-sans">Adults (Standard)</span>
+                        <div className="flex items-center gap-2">
+                          <button 
+                            type="button"
+                            onClick={() => updateQty(act.id, 'Adults', false)}
+                            className="w-6.5 h-6.5 bg-white/10 border border-white/10 rounded-lg flex items-center justify-center text-slate-200 hover:bg-brand-orange hover:text-white transition-all shadow"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </button>
+                          <span className="text-xs font-mono font-bold text-white w-5 text-center">{selectedConfig.qtyAdults}</span>
+                          <button 
+                            type="button"
+                            onClick={() => updateQty(act.id, 'Adults', true)}
+                            className="w-6.5 h-6.5 bg-white/10 border border-white/10 rounded-lg flex items-center justify-center text-slate-200 hover:bg-brand-orange hover:text-white transition-all shadow"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Kids count with descriptive elements */}
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <span className="text-xs text-slate-350 font-sans">Kids (Under 12)</span>
+                          {act.category !== 'racing' && (
+                            <span className="text-[10px] text-emerald-400 block font-mono">15% Kid Discount</span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button 
+                            type="button"
+                            onClick={() => updateQty(act.id, 'Kids', false)}
+                            className="w-6.5 h-6.5 bg-white/10 border border-white/10 rounded-lg flex items-center justify-center text-slate-200 hover:bg-brand-orange hover:text-white transition-all shadow"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </button>
+                          <span className="text-xs font-mono font-bold text-white w-5 text-center">{selectedConfig.qtyKids}</span>
+                          <button 
+                            type="button"
+                            onClick={() => updateQty(act.id, 'Kids', true)}
+                            className="w-6.5 h-6.5 bg-white/10 border border-white/10 rounded-lg flex items-center justify-center text-slate-200 hover:bg-brand-orange hover:text-white transition-all shadow"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Step 2: Live Summary & Booking (Right Side, taking 5 cols) */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="bg-black/40 border border-white/[0.08] rounded-2xl p-5 space-y-4 shadow-xl">
+            <span className="text-xs font-bold text-brand-orange uppercase tracking-widest block font-mono">Step 2: Live Cost Summary</span>
+            
+            {/* Selected items receipt-style list */}
+            {calculations.detailsList.length === 0 ? (
+              <div className="text-center py-8 text-slate-500 border border-dashed border-white/10 rounded-xl bg-white/5">
+                <Calculator className="w-8 h-8 mx-auto stroke-slate-500 mb-2 animate-bounce" />
+                <p className="text-xs font-sans">No attractions selected yet</p>
+                <p className="text-[11px] text-slate-600 mt-1 font-sans">Tap activities on the left to start calculating</p>
+              </div>
+            ) : (
+              <div className="space-y-3 font-mono text-xs text-slate-300 border-b border-white/[0.08] pb-4 max-h-[160px] overflow-y-auto custom-scroll pr-1">
+                {calculations.detailsList.map((item, idx) => (
+                  <div key={idx} className="flex justify-between">
+                    <div>
+                      <p className="text-white font-bold font-sans">{item.name}</p>
+                      <p className="text-[10px] text-slate-400 font-sans">
+                        {item.qtyAdults > 0 && `${item.qtyAdults} Adult`}
+                        {item.qtyAdults > 0 && item.qtyKids > 0 && ' & '}
+                        {item.qtyKids > 0 && `${item.qtyKids} Kid`}
+                      </p>
+                    </div>
+                    <span className="text-brand-orange font-bold font-mono">{item.total} GHS</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Calculations metrics */}
+            <div className="space-y-2 pt-2">
+              <div className="flex justify-between text-xs text-slate-400 font-sans">
+                <span>Total Participants</span>
+                <span className="font-mono text-white">{calculations.totalItems} Pax</span>
+              </div>
+              <div className="flex justify-between items-baseline border-t border-white/[0.08] pt-3">
+                <span className="text-sm font-bold text-white font-sans">Estimated Total</span>
+                <span className="text-2xl font-black text-brand-orange tracking-tight font-sans">{calculations.subtotal} GHS</span>
+              </div>
+            </div>
+
+            {/* Premium Package Recommendations Spot */}
+            {calculations.recommendation && (
+              <div className="bg-gradient-to-r from-brand-orange/10 to-brand-blue/10 border border-brand-orange/30 rounded-xl p-3 flex gap-2.5 items-start relative overflow-hidden">
+                <div className="absolute inset-0 bg-brand-orange/5 animate-pulse select-none pointer-events-none"></div>
+                <Sparkles className="w-5 h-5 text-brand-orange shrink-0 mt-0.5 animate-pulse relative z-10" />
+                <div className="relative z-10">
+                  <p className="text-xs font-bold text-white flex items-center gap-1.5 font-sans">
+                    Smart Option: {calculations.recommendation.pkg.name} ({calculations.recommendation.pkg.priceGHS} GHS)
+                  </p>
+                  <p className="text-[10px] text-slate-300 mt-1 font-sans leading-relaxed">{calculations.recommendation.reason}</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Quick Details & Call to Action Form */}
+          <form onSubmit={handleWhatsAppBooking} className="bg-black/20 border border-white/5 rounded-2xl p-5 space-y-4">
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest block font-mono">Step 3: Instant Booking Quote</span>
+            
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] text-slate-400 uppercase tracking-wider mb-1 font-mono">Your Full Name</label>
+                <input 
+                  type="text" 
+                  value={visitorName}
+                  onChange={(e) => setVisitorName(e.target.value)}
+                  placeholder="e.g. Ama Mensah" 
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange"
+                  required={selectedItems.length > 0}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] text-slate-400 uppercase tracking-wider mb-1 font-mono">Date of Visit</label>
+                  <input 
+                    type="date" 
+                    value={visitDate}
+                    onChange={(e) => setVisitDate(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-orange"
+                    required={selectedItems.length > 0}
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-400 uppercase tracking-wider mb-1 font-mono">WhatsApp Number</label>
+                  <input 
+                    type="tel" 
+                    value={phoneNumber}
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    placeholder="e.g. +233..." 
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <button 
+              type="submit"
+              disabled={selectedItems.length === 0}
+              className={`w-full py-3.5 rounded-[32px] font-black font-sans text-xs flex items-center justify-center gap-2 transition-all shadow-lg uppercase tracking-wider ${
+                selectedItems.length > 0 
+                  ? 'bg-gradient-to-r from-brand-orange via-yellow-400 to-[#FBB03B] text-black hover:opacity-95 hover:scale-[1.01] active:scale-[0.98] cursor-pointer glow-orange' 
+                  : 'bg-white/5 border border-transparent text-slate-500 cursor-not-allowed'
+              }`}
+            >
+              <MessageSquare className="w-4 h-4 fill-black text-black" />
+              <span>Book Adventure via WhatsApp</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Montserrat:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Montserrat:wght@400;500;600;700;800;900&display=swap');
 
 @theme {
   --font-sans: "Montserrat", system-ui, sans-serif;
   --font-heading: "Space Grotesk", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-mono: "Montserrat", sans-serif;
   --color-brand-orange: #FBB03B; /* Vibrant brand yellow-orange accent */
   --color-brand-blue: #012B5C; /* Elegant corporate navy blue */
   --color-brand-cyan: #FBB03B; /* Refreshing brand yellow */

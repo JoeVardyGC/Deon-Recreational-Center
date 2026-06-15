@@ -273,16 +273,12 @@ export default function VipZone() {
                   <div className="flex items-center gap-2">
                     {/* Tiny SVG Logo */}
                     <div className="w-7 h-7 rounded-md bg-white/5 border border-white/10 shrink-0 p-0.5 overflow-hidden">
-                      <svg viewBox="0 0 100 100" className="w-[100%] h-[100%]" fill="none">
-                        <path d="M50,26 C49,19 45,13 38,9 C43,13 46,19 47,26" fill="#208A3E" />
-                        <path d="M50,26 C51,19 55,13 62,9 C57,13 54,19 53,26" fill="#208A3E" />
-                        <path d="M49,26 L50,11" stroke="#208A3E" strokeWidth="1.5" strokeLinecap="round" />
-                        <path d="M37.5,43 C37.5,35 29.5,35 29.5,43 Z" fill="#FBB03B" />
-                        <path d="M37.5,43 L37.5,75" stroke="#012B5C" strokeWidth="8" strokeLinecap="round" />
-                        <rect x="41.5" y="34" width="17" height="42" rx="8.5" fill="#012B5C" />
-                        <path d="M70.5,43 C70.5,35 62.5,35 62.5,43 Z" fill="#FBB03B" />
-                        <path d="M59.5,55 L76.5,75" stroke="#012B5C" strokeWidth="8" strokeLinecap="round" />
-                      </svg>
+                      <img 
+                        src="https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781539909/253542777_1029660131187188_7216421173733769462_n_1_lmk1h8.jpg" 
+                        alt="Deon Rec Centre Logo Tiny" 
+                        className="w-full h-full object-cover rounded"
+                        referrerPolicy="no-referrer"
+                      />
                     </div>
                     <div>
                       <h4 className="text-[10px] font-black text-white font-heading uppercase tracking-wide leading-none">Deon Rec Centre</h4>

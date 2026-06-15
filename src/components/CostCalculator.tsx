@@ -1,19 +1,31 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { ACTIVITIES, PACKAGES } from '../data';
 import { Calculator, Plus, Minus, Send, Sparkles, MessageSquare, Check, RefreshCw } from 'lucide-react';
+import { SelectedItem } from '../types';
 
-interface SelectedItem {
-  activityId: string;
-  qtyAdults: number;
-  qtyKids: number;
+interface CostCalculatorProps {
+  onPreviewActivity?: (activity: any) => void;
+  selectedItems: SelectedItem[];
+  setSelectedItems: React.Dispatch<React.SetStateAction<SelectedItem[]>>;
+  visitorName: string;
+  setVisitorName: (value: string) => void;
+  visitDate: string;
+  setVisitDate: (value: string) => void;
+  phoneNumber: string;
+  setPhoneNumber: (value: string) => void;
 }
 
-export default function CostCalculator() {
-  const [selectedItems, setSelectedItems] = useState<SelectedItem[]>([]);
-  const [visitorName, setVisitorName] = useState('');
-  const [visitDate, setVisitDate] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
-
+export default function CostCalculator({ 
+  onPreviewActivity,
+  selectedItems,
+  setSelectedItems,
+  visitorName,
+  setVisitorName,
+  visitDate,
+  setVisitDate,
+  phoneNumber,
+  setPhoneNumber
+}: CostCalculatorProps) {
   // Toggle selection
   const handleToggleActivity = (activityId: string) => {
     const existing = selectedItems.find(item => item.activityId === activityId);
@@ -51,6 +63,17 @@ export default function CostCalculator() {
     setPhoneNumber('');
   };
 
+  // Apply a flyer package preset to the calculator
+  const applyPackagePreset = (includedActivities: string[], targetAudience: string) => {
+    const isKids = targetAudience.toLowerCase().includes('kids');
+    const newSelected: SelectedItem[] = includedActivities.map(id => ({
+      activityId: id,
+      qtyAdults: isKids ? 0 : 1,
+      qtyKids: isKids ? 1 : 0
+    }));
+    setSelectedItems(newSelected);
+  };
+
   // Calculations
   const calculations = useMemo(() => {
     let subtotal = 0;
@@ -82,19 +105,31 @@ export default function CostCalculator() {
     const selectedIds = selectedItems.map(i => i.activityId);
     let recommendation = null;
 
-    // Smart logic: if you picked go-kart & quad biking, prompt the Ultimate Thrill Seeker Package!
-    if (selectedIds.includes('gokart') && selectedIds.includes('quadbiking')) {
-      const pkg = PACKAGES.find(p => p.id === 'thrill')!;
-      recommendation = {
-        pkg,
-        reason: 'You selected Go-Karting & Quad Biking! Upgrade to the "Ultimate Thrill Seeker" package to get Zipline and Archery included for just 450 GHS.'
-      };
-    } else if (selectedIds.includes('pool') && selectedIds.includes('kayaking')) {
-      const pkg = PACKAGES.find(p => p.id === 'family')!;
-      recommendation = {
-        pkg,
-        reason: 'Planning water fun? The "Family Adventure Oasis" includes Unlimited Pool Passes, Kayaking, Horse Riding, master karts, and reserved seating!'
-      };
+    // Smart logic: if you picked go-kart, prompt the OnTrack Kart Special!
+    if (selectedIds.includes('gokart')) {
+      const pkg = PACKAGES.find(p => p.id === 'ontrack120');
+      if (pkg) {
+        recommendation = {
+          pkg,
+          reason: 'You selected Go-Karting! Upgrade to the "OnTrack Kart Special" package to experience our flagship asphalt single-rider karts with general entry included.'
+        };
+      }
+    } else if (selectedIds.includes('bouncycastle') || selectedIds.includes('trampoline')) {
+      const pkg = PACKAGES.find(p => p.id === 'kids100');
+      if (pkg) {
+        recommendation = {
+          pkg,
+          reason: 'Planning a kid’s adventure? The "Kids Play Ultimate Pass" combines Bouncy Castle, Bumper Cars, and Trampoline access for just 100 GHS!'
+        };
+      }
+    } else if (selectedIds.includes('regularpool') || selectedIds.includes('vipswimming')) {
+      const pkg = PACKAGES.find(p => p.id === 'chill70');
+      if (pkg) {
+        recommendation = {
+          pkg,
+          reason: 'Planning refreshing pool games? Reach for the "Chill Pool Pass" for full-day resort swimming access!'
+        };
+      }
     }
 
     return {
@@ -154,11 +189,37 @@ export default function CostCalculator() {
         )}
       </div>
 
+      {/* Quick preset package selector at the top of the session */}
+      <div className="mb-6 p-4 bg-white/[0.02] border border-white/5 rounded-2xl space-y-3 relative z-10 shadow-inner">
+        <div className="flex items-center gap-2 text-xs font-bold text-brand-orange uppercase tracking-wider font-mono">
+          <Sparkles className="w-4 h-4 text-brand-orange animate-pulse" />
+          <span>Select an Official DRC Package Preset:</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {PACKAGES.map(pkg => (
+            <button
+              key={pkg.id}
+              type="button"
+              onClick={() => applyPackagePreset(pkg.includedActivities, pkg.targetAudience)}
+              className="px-3 py-2 rounded-xl text-xs font-mono font-bold border bg-white/[0.03] border-white/10 hover:border-brand-orange/50 hover:bg-brand-orange/10 text-slate-200 hover:text-brand-orange transition-all duration-300 cursor-pointer flex items-center gap-1.5 focus:ring-1 focus:ring-brand-orange/40"
+            >
+              <span>{pkg.badge}</span>
+              <span className="text-slate-400">|</span>
+              <span>{pkg.name.replace(' Package', '').replace(' Entry', '').replace(' Day Pass', '')}</span>
+              <span className="text-brand-orange font-black font-sans ml-1">₵{pkg.priceGHS}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
         {/* Step 1: Select Activities (Left Side, taking 7 cols) */}
         <div className="lg:col-span-7 space-y-4">
-          <span className="text-xs font-bold text-brand-orange uppercase tracking-widest block font-mono">Step 1: Choose Activities</span>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span className="text-xs font-bold text-brand-orange uppercase tracking-widest block font-mono">Step 1: Choose Activities</span>
+            <span className="text-[10px] text-slate-400 font-mono">Adjust individuals & quantities per service</span>
+          </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[480px] overflow-y-auto pr-2 custom-scroll">
             {ACTIVITIES.map((act) => {
@@ -181,7 +242,21 @@ export default function CostCalculator() {
                         <img src={act.image} alt={act.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                       </div>
                       <div>
-                        <h4 className="text-sm font-bold text-white font-sans">{act.name}</h4>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h2 className="text-sm font-bold text-white font-sans">{act.name}</h2>
+                          {onPreviewActivity && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onPreviewActivity(act);
+                              }}
+                              className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-white/5 border border-white/10 hover:border-brand-orange hover:bg-brand-orange/10 hover:text-brand-orange transition-all duration-300 cursor-pointer"
+                            >
+                              Info ℹ️
+                            </button>
+                          )}
+                        </div>
                         <p className="text-xs text-brand-orange font-mono font-bold">{act.priceGHS} GHS <span className="text-slate-400 font-normal">/ {act.duration}</span></p>
                       </div>
                     </div>
@@ -359,18 +434,29 @@ export default function CostCalculator() {
               </div>
             </div>
 
-            <button 
-              type="submit"
-              disabled={selectedItems.length === 0}
-              className={`w-full py-3.5 rounded-[32px] font-black font-sans text-xs flex items-center justify-center gap-2 transition-all shadow-lg uppercase tracking-wider ${
-                selectedItems.length > 0 
-                  ? 'bg-gradient-to-r from-brand-orange via-yellow-400 to-[#FBB03B] text-black hover:opacity-95 hover:scale-[1.01] active:scale-[0.98] cursor-pointer glow-orange' 
-                  : 'bg-white/5 border border-transparent text-slate-500 cursor-not-allowed'
-              }`}
-            >
-              <MessageSquare className="w-4 h-4 fill-black text-black" />
-              <span>Book Adventure via WhatsApp</span>
-            </button>
+            <div className="flex gap-2.5">
+              {selectedItems.length > 0 && (
+                <button 
+                  type="button"
+                  onClick={handleReset} 
+                  className="flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-[32px] bg-red-500/10 hover:bg-red-500/20 border border-red-500/15 hover:border-red-500/35 text-xs text-red-400 hover:text-red-350 transition-all font-semibold font-sans uppercase shrink-0 cursor-pointer active:scale-95 duration-200"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" /> Clear All
+                </button>
+              )}
+              <button 
+                type="submit"
+                disabled={selectedItems.length === 0}
+                className={`flex-1 py-3.5 rounded-[32px] font-black font-sans text-xs flex items-center justify-center gap-2 transition-all shadow-lg uppercase tracking-wider ${
+                  selectedItems.length > 0 
+                    ? 'bg-gradient-to-r from-brand-orange via-yellow-400 to-[#FBB03B] text-black hover:opacity-95 hover:scale-[1.01] active:scale-[0.98] cursor-pointer glow-orange' 
+                    : 'bg-white/5 border border-transparent text-slate-500 cursor-not-allowed'
+                }`}
+              >
+                <MessageSquare className="w-4 h-4 fill-black text-black" />
+                <span>BOOK ADVENTURE</span>
+              </button>
+            </div>
           </form>
         </div>
       </div>

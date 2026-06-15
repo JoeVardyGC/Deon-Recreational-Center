@@ -64,3 +64,10 @@ export interface SafetyWaiver {
   emergencyContactName: string;
   emergencyContactPhone: string;
 }
+
+export interface SelectedItem {
+  activityId: string;
+  qtyAdults: number;
+  qtyKids: number;
+}
+

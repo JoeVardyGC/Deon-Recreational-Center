@@ -114,8 +114,8 @@ export default function LiveStatusWidget() {
             <Clock className="w-5.5 h-5.5 animate-pulse" />
           </div>
           <div>
-            <span className="text-[10px] uppercase tracking-widest text-slate-400 font-mono font-bold block">Dynamic Destination Clock</span>
-            <p className="text-sm font-semibold text-white font-mono">{accraDetails.timeString}</p>
+            <span className="text-[10px] uppercase tracking-widest text-slate-400 font-sans font-bold block">Dynamic Destination Clock</span>
+            <p className="text-sm font-semibold text-white font-sans">{accraDetails.timeString}</p>
           </div>
         </div>
         
@@ -124,7 +124,7 @@ export default function LiveStatusWidget() {
             <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${accraDetails.status === 'OPEN NOW' ? 'bg-emerald-400' : 'bg-yellow-400'}`}></span>
             <span className={`relative inline-flex rounded-full h-3.5 w-3.5 ${accraDetails.status === 'OPEN NOW' ? 'bg-emerald-500' : 'bg-yellow-500'}`}></span>
           </span>
-          <span className="text-xs font-black tracking-wider uppercase font-sans">{accraDetails.status}</span>
+          <span className="text-xs font-bold tracking-wider uppercase font-sans">{accraDetails.status}</span>
         </div>
       </div>
 
@@ -140,7 +140,7 @@ export default function LiveStatusWidget() {
       </div>
 
       <div className="space-y-2 mt-4 pt-4 border-t border-white/[0.08] relative z-10">
-        <p className="text-[10px] text-slate-400 font-mono uppercase tracking-widest mb-2 flex items-center gap-1.5">
+        <p className="text-[10px] text-slate-400 font-sans uppercase tracking-widest mb-2 flex items-center gap-1.5">
           <Calendar className="w-3.5 h-3.5 text-brand-blue" /> Weekly Schedules
         </p>
         
@@ -155,10 +155,10 @@ export default function LiveStatusWidget() {
               }`}
             >
               <div className="flex justify-between items-center">
-                <span className={`font-semibold ${sched.active ? 'text-brand-orange text-xs' : 'text-slate-300'}`}>{sched.day}</span>
-                {sched.active && <span className="bg-brand-orange text-white text-[9px] px-1.5 py-0.5 rounded uppercase font-bold tracking-tight">Active</span>}
+                <span className={`font-sans font-semibold ${sched.active ? 'text-brand-orange text-xs' : 'text-slate-300'}`}>{sched.day}</span>
+                {sched.active && <span className="bg-brand-orange text-white text-[9px] px-1.5 py-0.5 rounded uppercase font-sans font-bold tracking-tight">Active</span>}
               </div>
-              <p className="font-mono text-[11px] text-slate-400 mt-1">{sched.hours}</p>
+              <p className="font-sans text-[11px] text-slate-400 mt-1">{sched.hours}</p>
             </div>
           ))}
         </div>

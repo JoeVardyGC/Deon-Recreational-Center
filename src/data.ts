@@ -562,15 +562,54 @@ export const MENU_ITEMS: MenuItem[] = [
 ];
 
 export const GALLERY_ITEMS: GalleryItem[] = [
-  { id: 'g1', category: 'family', title: 'Adventures at Deon Recreational Centre', imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/v1781536793/488652289_1483688449676087_4598272398674714259_n_axssnk.jpg' },
-  { id: 'g2', category: 'racing', title: 'High-speed Go Kart Racing action', imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781536804/499939778_1528714715173460_5700492525801496480_n_e85b8h.jpg' },
-  { id: 'g3', category: 'horse riding', title: 'Horse Riding Equestrian Walk', imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/v1781536794/490115285_1492656118779320_914993371715840028_n_srdndi.jpg' },
-  { id: 'g4', category: 'events', title: 'Precision Target Archery Range', imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781536793/488259842_1483614936350105_7312916134344523880_n_e0ug1b.jpg' },
-  { id: 'g5', category: 'family', title: 'Mega Kid Inflatable Bouncy Castle', imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781536791/499871697_1528715671840031_8172721181560859524_n_lywoxu.jpg' },
-  { id: 'g6', category: 'zipline', title: 'Dual Tower High Zipline Flight', imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/v1781536813/560417961_18148497505418787_209813476186089804_n_ukcbey.jpg' },
-  { id: 'g7', category: 'racing', title: 'Precision Go Kart Drift Maneuvers', imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781536794/494181429_1507099967334935_4959040313481158770_n_igvuvk.jpg' },
-  { id: 'g8', category: 'family', title: 'Parent-Child Go Kart Bondings', imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781536794/493072647_1503081904403408_5638854421907170646_n_hhyrkw.jpg' },
-  { id: 'g9', category: 'racing', title: 'Adrenaline Start Grid Lineup', imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781536824/486191295_1470291211015811_8053451996806941600_n_jubhis.jpg' }
+  { 
+    id: 'g1', 
+    category: 'horse riding', 
+    title: 'Scenic Equestrian Trail Ride', 
+    imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/v1781536793/488652289_1483688449676087_4598272398674714259_n_axssnk.jpg' 
+  },
+  { 
+    id: 'g2', 
+    category: 'dining', 
+    title: 'Relaxing Under the Parasols', 
+    imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781536792/488261061_1483595713018694_3919997753866240290_n_fry6ew.jpg' 
+  },
+  { 
+    id: 'g3', 
+    category: 'family', 
+    title: 'Family Time Outdoors', 
+    imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781536792/488261061_1483595713018694_3919997753866240290_n_fry6ew.jpg' 
+  },
+  { 
+    id: 'g4', 
+    category: 'events', 
+    title: 'Celebrations and Birthday Decor', 
+    imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781536804/499939778_1528714715173460_5700492525801496480_n_e85b8h.jpg' 
+  },
+  { 
+    id: 'g5', 
+    category: 'family', 
+    title: 'Festive Outdoor Layout', 
+    imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781536804/499939778_1528714715173460_5700492525801496480_n_e85b8h.jpg' 
+  },
+  { 
+    id: 'g6', 
+    category: 'pool', 
+    title: 'Bouncy Castle Inflatable Action', 
+    imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781536793/499864630_1528719035173028_5603559692771877000_n_tvmkrg.jpg' 
+  },
+  { 
+    id: 'g7', 
+    category: 'family', 
+    title: 'Precision Archery Targets', 
+    imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781536793/488259842_1483614936350105_7312916134344523880_n_e0ug1b.jpg' 
+  },
+  { 
+    id: 'g8', 
+    category: 'racing', 
+    title: 'High-speed Go Kart Action', 
+    imageUrl: 'https://res.cloudinary.com/dtwjyqmep/image/upload/q_auto/f_auto/v1781536790/483101766_1462422951802637_23913460822320932_n_iuypi5.jpg' 
+  }
 ];
 
 export const FAQS = [

@@ -20,6 +20,16 @@
   --color-brand-navy: #012B5C;
 }
 
+/* Enforce Space Grotesk on mobile and desktop globally */
+html, body, button, input, select, textarea, div, p, span, a, label, li, h1, h2, h3, h4, h5, h6 {
+  font-family: "Space Grotesk", sans-serif !important;
+}
+
+/* Preserve JetBrains Mono for anything that uses font-mono classes */
+.font-mono, [class*="font-mono"], code, pre {
+  font-family: "JetBrains Mono", monospace !important;
+}
+
 /* World-class ambient grids & micro glows */
 .ambient-grid {
   background-image: 
